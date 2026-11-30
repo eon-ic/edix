@@ -1,0 +1,11 @@
+[package]
+name = "edix"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+crossterm = "0.29.0"
+parking_lot = "0.13.0"
+ratatui = "0.30.2"
+ropey = "1.6.1"
+string-width = "0.1.0"
