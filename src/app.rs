@@ -1,7 +1,7 @@
-use std::{cell::RefCell, io::stdout, path::Path, range::Range, sync::Arc};
+use std::{cell::RefCell, io::stdout, path::Path};
 
 pub type AppResult<T> = std::result::Result<T, Error>;
-use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyEventState};
+use crossterm::event::{self, Event, KeyCode, KeyEvent};
 use parking_lot::RwLock;
 use ratatui::{
     DefaultTerminal, Frame,
@@ -73,6 +73,7 @@ impl App {
                     }
                     Command::SwitchMode(mode) => self.input_mode = mode,
                     Command::Insert(s) => self.buffers.write().mut_buffer()?.insert(&s),
+                    Command::Enter => self.buffers.write().mut_buffer()?.enter(),
                     Command::Delete(r) => self.buffers.write().mut_buffer()?.delete(r),
                     Command::Cursor(cursor_command) => match cursor_command {
                         CursorCommand::MoveRight => self.buffers.write().mut_buffer()?.move_right(),
@@ -102,6 +103,7 @@ impl App {
                     'q' => self.command_bus.write(Command::Quit),
                     ':' => self.command_bus.write(SwitchMode(Mode::Command)),
                     'a' => self.command_bus.write(SwitchMode(Mode::Insert)),
+                    'v' => self.command_bus.write(SwitchMode(Mode::Visual)),
                     'h' => self.command_bus.write(Cursor(CursorCommand::MoveLeft)),
                     'l' => self.command_bus.write(Cursor(CursorCommand::MoveRight)),
                     'j' => self.command_bus.write(Cursor(CursorCommand::MoveDown)),
@@ -111,7 +113,7 @@ impl App {
                 _ => Ok(()),
             },
             KeyCode::Backspace => self.command_bus.write(Command::Delete((0..1).into())),
-            KeyCode::Enter => self.command_bus.write(Command::Insert("\n".into())),
+            KeyCode::Enter => self.command_bus.write(Command::Enter),
             _ => Ok(()),
         }?;
         Ok(())

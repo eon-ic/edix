@@ -8,8 +8,6 @@ pub enum Error {
     BufferIndexOutOfRange { index: usize, len: usize },
     /// 文件 IO 失败
     Io(std::io::Error),
-    /// 解析/编码错误
-    Parse(String),
 }
 
 // 实现 Display，让错误能被人读
@@ -21,7 +19,6 @@ impl fmt::Display for Error {
                 write!(f, "buffer index {index} out of range (len {len})")
             }
             Error::Io(e) => write!(f, "io error: {e}"),
-            Error::Parse(msg) => write!(f, "parse error: {msg}"),
         }
     }
 }

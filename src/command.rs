@@ -14,6 +14,7 @@ pub enum Command {
     Cursor(CursorCommand),
     Insert(Arc<str>),
     Delete(Range<i32>),
+    Enter,
 }
 
 pub enum CursorCommand {

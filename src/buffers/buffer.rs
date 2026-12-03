@@ -6,7 +6,6 @@ use std::{
     sync::Arc,
 };
 
-use crossterm::{event::KeyEvent, style::Stylize};
 use parking_lot::RwLock;
 use ratatui::{
     layout::Position,
@@ -31,6 +30,7 @@ pub struct BufferCache {
     pub line_char: usize,
     pub line_width: usize,
 }
+#[allow(unused)]
 #[derive(Debug)]
 pub struct Buffer {
     file: Arc<PathBuf>,
@@ -139,7 +139,7 @@ impl Buffer {
     pub fn move_right(&self) {
         let mut core = self.core.write();
         let mut cache = self.cache.write();
-        if core.cursor.col > cache.line_width {
+        if cache.line_char >= core.context.len_chars() - 1 {
             return;
         }
 
@@ -170,7 +170,7 @@ impl Buffer {
 
         let c = core.context.char(cache.line_char);
         let width = string_width(&c.to_string());
-        if core.cursor.col == 0 {
+        if core.cursor.col <= 0 {
             if core.cursor.row > 0 {
                 // 跨行：直接更新 cursor
                 core.cursor.row -= 1;
@@ -229,6 +229,16 @@ impl Buffer {
                 core.cursor.col = cache.line_width.saturating_sub(1)
             }
         }
+    }
+    pub fn enter(&self) {
+        {
+            let mut core = self.core.write();
+            let cache = self.cache.read();
+            core.context.insert(cache.line_char, "\n");
+            core.cursor.row += 1;
+            core.cursor.col = 0;
+        }
+        self.refresh_cache();
     }
     pub fn refresh_cache(&self) {
         let mut cache = self.cache.write();
